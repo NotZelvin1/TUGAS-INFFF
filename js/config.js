@@ -5,8 +5,8 @@
 /* Data proyek Supabase (Supabase > Project Settings > API).
    Anon key aman ditaruh di sini karena data dilindungi Row Level Security.
    JANGAN pernah menaruh service_role key atau API key Gemini di file ini. */
-const SUPABASE_URL = "https://pchfbjqrltcglbinnpty.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjaGZianFybHRjZ2xiaW5ucHR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0NTQ2MDYsImV4cCI6MjEwNzAzMDYwNn0.vcX3fRVPN5MMLoafl8h0JpFQoEZXpOW-MAsI2ZIpazs";
+const SUPABASE_URL = "https://fdmaahhdlavsjoyqkfgt.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkbWFhaGhkbGF2c2pveXFrZmd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MTM1NTEsImV4cCI6MjEwOTQ4OTU1MX0.2ux9y2BefKi_clkElvzj5w5AEs3JRbTZenFS4h9ThCg";
 
 /* Teks bawaan halaman About. Ganti isinya di sini, atau ubah langsung dari
    tab About lewat tombol "Ubah teks" (tersimpan di Supabase dan menimpa teks ini). */
