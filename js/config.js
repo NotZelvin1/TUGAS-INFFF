@@ -5,7 +5,7 @@
 /* Data proyek Supabase (Supabase > Project Settings > API).
    Anon key aman ditaruh di sini karena data dilindungi Row Level Security.
    JANGAN pernah menaruh service_role key atau API key Gemini di file ini. */
-const SUPABASE_URL = "https://fdmaahhdlavsjoyqkfgt.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://fdmaahhdlavsjoyqkfgt.supabase.co/";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkbWFhaGhkbGF2c2pveXFrZmd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MTM1NTEsImV4cCI6MjEwOTQ4OTU1MX0.2ux9y2BefKi_clkElvzj5w5AEs3JRbTZenFS4h9ThCg";
 
 const BUCKET = "materi";              // nama bucket Supabase Storage
