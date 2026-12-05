@@ -5,7 +5,7 @@
    membuat kata sandi baru dari tautan tersebut.
    ============================================================ */
 
-const sb = supabase.createClient(SUPABASE_URL_BERSIH, SUPABASE_KUNCI_BERSIH);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 
@@ -17,9 +17,6 @@ function amankanTujuan(t) {
 const tujuan = amankanTujuan(params.get("lanjut"));
 // Dibuka dari tautan "atur ulang kata sandi" di email?
 const dariTautanReset = params.get("modus") === "reset" || location.hash.includes("type=recovery");
-const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
-// Dibuka dari tautan konfirmasi pendaftaran di email?
-const dariKonfirmasi = /(^|&)type=(signup|email|email_change|invite)(&|$)/.test(location.hash.replace(/^#/, ""));
 
 /* ---------- Mode form ---------- */
 const MODE = {
@@ -52,7 +49,6 @@ function setMode(m) {
   $("#tabDaftar").setAttribute("aria-selected", String(m === "daftar"));
   $("#linkLupa").hidden = m !== "masuk";
   $("#linkKembali").hidden = m !== "lupa";
-  $("#linkKirimUlang").hidden = true;
   document.title = d.judul + " · Ruang Belajar";
   pesan("");
 }
@@ -65,9 +61,6 @@ function sibuk(ya) {
 /* Pesan galat Supabase (bahasa Inggris) -> bahasa Indonesia yang jelas. */
 function terjemah(err) {
   const m = ((err && err.message) || "").toLowerCase();
-  if (m.includes("invalid path specified")) return "Alamat Supabase tidak valid. Periksa SUPABASE_URL di js/config.js: pakai persis “Project URL” dari Project Settings > API (contoh: https://xxxx.supabase.co), tanpa tambahan apa pun di belakangnya.";
-  if (m.includes("invalid api key") || m.includes("no api key")) return "API key Supabase salah. Periksa SUPABASE_ANON_KEY di js/config.js (pakai anon/publishable key dari Project Settings > API).";
-  if (m.includes("requested path is invalid") || m.includes("redirect")) return "Alamat situs ini belum terdaftar di Supabase. Tambahkan di Authentication > URL Configuration (Site URL dan Redirect URLs).";
   if (m.includes("invalid login credentials")) return "Email atau kata sandi salah.";
   if (m.includes("email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk (dan folder spam) untuk tautan konfirmasi.";
   if (m.includes("already registered") || m.includes("already been registered")) return "Email ini sudah terdaftar. Silakan masuk.";
@@ -80,10 +73,7 @@ function terjemah(err) {
   return "Terjadi kesalahan: " + ((err && err.message) || "tidak diketahui");
 }
 
-// Alamat untuk tautan di email: situs online (URL_SITUS di config.js), bukan localhost.
-const urlHalaman = (file) => new URL(file, URL_SITUS_BERSIH || location.href).href;
-// Setelah konfirmasi email, pengguna kembali ke halaman login yang meneruskan mereka ke aplikasi.
-const urlKonfirmasi = () => urlHalaman("login.html?lanjut=" + encodeURIComponent(tujuan));
+const urlHalaman = (file) => new URL(file, location.href).href;
 
 /* ---------- Kirim form ---------- */
 $("#formAuth").onsubmit = async (e) => {
@@ -106,14 +96,13 @@ $("#formAuth").onsubmit = async (e) => {
     }
 
     if (mode === "daftar") {
-      const { data, error } = await sb.auth.signUp({ email, password: sandi, options: { emailRedirectTo: urlKonfirmasi() } });
+      const { data, error } = await sb.auth.signUp({ email, password: sandi, options: { emailRedirectTo: 'https://notzelvin1.github.io/TUGAS-INFFF/index.html'} });
       if (error) throw error;
       if (data.session) { location.replace(tujuan); return; }          // konfirmasi email dimatikan: langsung masuk
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
         pesan("Email ini sudah terdaftar. Silakan masuk.", "galat");   // Supabase tidak mengirim error untuk kasus ini
       } else {
         pesan("Akun dibuat. Kami mengirim email konfirmasi ke " + email + ". Klik tautan di email itu, lalu masuk.", "info");
-        $("#linkKirimUlang").hidden = false;
       }
       sibuk(false);
       return;
@@ -139,8 +128,6 @@ $("#formAuth").onsubmit = async (e) => {
     }
   } catch (err) {
     pesan(err && /Tautan sudah kedaluwarsa/.test(err.message) ? err.message : terjemah(err), "galat");
-    // Akun ada tetapi emailnya belum dikonfirmasi: tawarkan kirim ulang (tautan lama bisa saja kedaluwarsa).
-    $("#linkKirimUlang").hidden = !(err && /email not confirmed/i.test(err.message || ""));
     sibuk(false);
   }
 };
@@ -150,44 +137,12 @@ $("#tabMasuk").onclick = () => setMode("masuk");
 $("#tabDaftar").onclick = () => setMode("daftar");
 $("#linkLupa").onclick = () => { setMode("lupa"); $("#fEmail").focus(); };
 $("#linkKembali").onclick = () => setMode("masuk");
-$("#linkKirimUlang").onclick = async () => {
-  const email = $("#fEmail").value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return pesan("Masukkan alamat email yang valid.", "galat");
-  $("#linkKirimUlang").disabled = true;
-  const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: urlKonfirmasi() } });
-  $("#linkKirimUlang").disabled = false;
-  if (error) return pesan(terjemah(error), "galat");
-  pesan("Email konfirmasi dikirim ulang ke " + email + ". Cek kotak masuk dan folder spam.", "info");
-};
 $("#lihat").onclick = () => {
   const tampil = $("#fSandi").type === "password";
   $("#fSandi").type = $("#fSandi2").type = tampil ? "text" : "password";
   $("#lihat").textContent = tampil ? "Sembunyikan" : "Lihat";
   $("#lihat").setAttribute("aria-pressed", String(tampil));
 };
-
-/* ---------- Tautan email model "token_hash" ----------
-   Cara kedua yang TIDAK bergantung pada Site URL / Redirect URLs di Supabase.
-   Template email di Supabase diubah supaya tautannya langsung ke halaman ini:
-     login.html?lanjut=index.html&token_hash={{ .TokenHash }}&type=signup
-   Halaman ini lalu memverifikasi tokennya sendiri (lihat README untuk template emailnya). */
-const TIPE_TAUTAN = /^(signup|email|recovery|invite|magiclink|email_change)$/;
-
-async function verifikasiTautan(tokenHash, tipe) {
-  // Token dibuang dari alamat halaman supaya tidak tersimpan di riwayat browser.
-  history.replaceState(null, "", location.pathname + "?lanjut=" + encodeURIComponent(tujuan));
-  setMode("masuk");
-  pesan("Memverifikasi tautan…", "info");
-  const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: tipe });
-  if (error) {
-    const lama = /expired|invalid|not found/i.test(error.message || "");
-    pesan(lama ? "Tautan di email sudah kedaluwarsa, tidak valid, atau sudah pernah dipakai. Masuk lagi, lalu pilih “Kirim ulang email konfirmasi”, atau minta tautan baru lewat “Lupa kata sandi?”." : terjemah(error), "galat");
-    return;
-  }
-  if (tipe === "recovery") { setMode("baru"); pesan("Tautan valid. Buat kata sandi baru untuk akunmu.", "info"); return; }
-  pesan("Email berhasil dikonfirmasi. Mengalihkan ke aplikasi…", "info");
-  setTimeout(() => location.replace(tujuan), 1300);
-}
 
 /* ---------- Mulai ---------- */
 sb.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") setMode("baru"); });
@@ -197,38 +152,15 @@ sb.auth.onAuthStateChange((evento) => { if (evento === "PASSWORD_RECOVERY") setM
 
   if (BELUM_DIATUR) {
     setMode("masuk");
-    pesan(PESAN_KONFIGURASI, "galat");
+    pesan("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di js/config.js dulu (lihat README).", "galat");
     document.querySelectorAll("#formAuth input, #formAuth button, #tabAuth button").forEach((x) => { x.disabled = true; });
     return;
   }
 
-  // Tautan email model token_hash (lihat verifikasiTautan di atas)
-  const tokenHash = params.get("token_hash"), tipeTautan = params.get("type");
-  if (tokenHash && TIPE_TAUTAN.test(tipeTautan || "")) { await verifikasiTautan(tokenHash, tipeTautan); return; }
-
   if (dariTautanReset) { setMode("baru"); return; }   // jangan alihkan: pengguna sedang membuat kata sandi baru
 
   setMode(params.get("modus") === "daftar" ? "daftar" : "masuk");
-
-  // Tautan di email yang kedaluwarsa/tidak valid membawa kode galat di alamat halaman.
-  const galatTautan = hashParams.get("error_description") || params.get("error_description");
-  if (galatTautan) {
-    history.replaceState(null, "", location.pathname + "?lanjut=" + encodeURIComponent(tujuan));
-    const kedaluwarsa = /expired|invalid/i.test(galatTautan + " " + (hashParams.get("error_code") || ""));
-    pesan(kedaluwarsa ? "Tautan di email sudah kedaluwarsa atau tidak valid. Masuk lagi, lalu pilih “Kirim ulang email konfirmasi”." : terjemah({ message: galatTautan }), "galat");
-    $("#fEmail").focus();
-    return;
-  }
-
-  // Supabase memproses tautan konfirmasi (token di alamat halaman) saat getSession() dipanggil.
   const { data } = await sb.auth.getSession();
-  if (data.session) {
-    if (dariKonfirmasi) {   // baru saja mengklik tautan konfirmasi di email
-      pesan("Email berhasil dikonfirmasi. Mengalihkan ke aplikasi…", "info");
-      setTimeout(() => location.replace(tujuan), 1300);
-    } else location.replace(tujuan);   // sudah masuk
-    return;
-  }
-  if (dariKonfirmasi) pesan("Email berhasil dikonfirmasi. Silakan masuk.", "info");
+  if (data.session) { location.replace(tujuan); return; }   // sudah masuk
   $("#fEmail").focus();
 })();
