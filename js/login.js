@@ -96,7 +96,7 @@ $("#formAuth").onsubmit = async (e) => {
     }
 
     if (mode === "daftar") {
-      const { data, error } = await sb.auth.signUp({ email, password: sandi, options: { emailRedirectTo: 'https://notzelvin1.github.io/TUGAS-INFFF/index.html'} });
+      const { data, error } = await sb.auth.signUp({ email, password: sandi, options: { emailRedirectTo: urlHalaman("index.html") } });
       if (error) throw error;
       if (data.session) { location.replace(tujuan); return; }          // konfirmasi email dimatikan: langsung masuk
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
