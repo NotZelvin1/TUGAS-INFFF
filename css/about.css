@@ -4,4 +4,4 @@
 
 .about .eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--focus); }
 .about h1 { margin: 0 0 22px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.about p:not(.eyebrow) { margin: 0 0 1.1em; font: 400 18px/1.75 "Source Serif 4", Georgia, serif; overflow-wrap: anywhere; }
+.about p:not(.eyebrow) { margin: 0 0 1.1em; font: 400 18px/1.75 "Times New Roman", Georgia, serif; overflow-wrap: anywhere; }
