@@ -108,8 +108,8 @@ async function unggah(file) {
       if (!isi.trim()) throw new Error("file teks ini tidak berisi tulisan");
     }
 
-    // Nama di storage dibuat acak, jadi nama file seaneh apa pun (spasi, emoji, simbol) aman.
-    const path = crypto.randomUUID() + (jenis === "pdf" ? ".pdf" : ".txt");
+    // Nama di storage dibuat acak (di dalam folder milik pengguna), jadi nama file seaneh apa pun aman.
+    const path = (pengguna ? pengguna.id + "/" : "") + crypto.randomUUID() + (jenis === "pdf" ? ".pdf" : ".txt");
     const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: jenis === "pdf" ? "application/pdf" : "text/plain" });
     if (up.error) throw up.error;
 
@@ -312,6 +312,7 @@ async function mulai() {
     $("#daftar").replaceChildren(buat("li", { className: "meta", textContent: "Supabase belum dikonfigurasi (lihat README)." }));
     return;
   }
+  await sesiAwal;   // tunggu status login
   await muatMateri();
   const id = new URLSearchParams(location.search).get("materi") || materiTerakhir();
   if (id && daftarMateri.some((m) => m.id === id)) bukaMateri(id);

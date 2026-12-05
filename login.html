@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk · Ruang Belajar</title>
+<script src="js/tema-awal.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login">
+
+<aside class="sisi">
+  <div class="merek">Ruang Belajar</div>
+  <h2>Baca, fokus, dan tanya AI di satu tempat.</h2>
+  <ul>
+    <li>Baca materi sambil ditemani timer Pomodoro yang selalu terlihat.</li>
+    <li>Tanya AI tentang isi materi, lengkap dengan rujukan halaman.</li>
+    <li>Atur jadwal dan to-do. Tenggat yang mendekat berubah merah.</li>
+  </ul>
+  <svg class="cincin" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/>
+    <circle cx="100" cy="100" r="80" fill="none" stroke="#34B393" stroke-width="14" stroke-linecap="round"
+            stroke-dasharray="503" stroke-dashoffset="150" transform="rotate(-90 100 100)"/>
+  </svg>
+</aside>
+
+<section class="sisi-form">
+  <div class="kartu">
+    <div class="tab-auth" id="tabAuth" role="tablist">
+      <button type="button" role="tab" id="tabMasuk" aria-selected="true">Masuk</button>
+      <button type="button" role="tab" id="tabDaftar" aria-selected="false">Daftar</button>
+    </div>
+
+    <h1 id="judul"></h1>
+    <p class="sub" id="sub"></p>
+
+    <form id="formAuth" novalidate>
+      <div id="barisEmail">
+        <label for="fEmail">Email</label>
+        <input id="fEmail" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com">
+      </div>
+      <div id="barisSandi">
+        <label for="fSandi">Kata sandi</label>
+        <div class="sandi">
+          <input id="fSandi" type="password" autocomplete="current-password">
+          <button type="button" class="lihat" id="lihat" aria-pressed="false">Lihat</button>
+        </div>
+      </div>
+      <div id="barisSandi2">
+        <label for="fSandi2">Ulangi kata sandi</label>
+        <input id="fSandi2" type="password" autocomplete="new-password">
+      </div>
+
+      <div id="pesan" role="alert"></div>
+      <button class="btn primary besar" id="btnKirim" type="submit"></button>
+    </form>
+
+    <p class="tautan">
+      <button type="button" class="tautan-btn" id="linkLupa">Lupa kata sandi?</button>
+      <button type="button" class="tautan-btn" id="linkKembali" hidden>Kembali ke halaman masuk</button>
+    </p>
+    <p class="kaki">Baru di sini? <button type="button" class="tautan-btn" data-buka-cara>Lihat cara pakai</button></p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cara-pakai.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

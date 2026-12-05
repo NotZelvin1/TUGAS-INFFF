@@ -3,7 +3,6 @@
    Membutuhkan: config.js, common.js
    ============================================================ */
 
-const NAMA_KAT_PLACEHOLDER = null;
 let daftarMateri = [];   // untuk pilihan "tautkan ke materi" dan tombol "Buka materi"
 async function muatDaftarMateri() {
   if (BELUM_DIATUR) return;
@@ -168,4 +167,4 @@ $("#aHapus").onclick = async () => {
 };
 
 
-muatDaftarMateri().then(muatAcara);
+sesiAwal.then(muatDaftarMateri).then(muatAcara);

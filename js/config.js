@@ -5,18 +5,8 @@
 /* Data proyek Supabase (Supabase > Project Settings > API).
    Anon key aman ditaruh di sini karena data dilindungi Row Level Security.
    JANGAN pernah menaruh service_role key atau API key Gemini di file ini. */
-const SUPABASE_URL = "https://fdmaahhdlavsjoyqkfgt.supabase.co";
+const SUPABASE_URL = "https://fdmaahhdlavsjoyqkfgt.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkbWFhaGhkbGF2c2pveXFrZmd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MTM1NTEsImV4cCI6MjEwOTQ4OTU1MX0.2ux9y2BefKi_clkElvzj5w5AEs3JRbTZenFS4h9ThCg";
-
-/* Teks bawaan halaman About. Ganti isinya di sini, atau ubah langsung dari
-   tab About lewat tombol "Ubah teks" (tersimpan di Supabase dan menimpa teks ini). */
-const ABOUT_BAWAAN = {
-  judul: "Tentang Ruang Belajar",
-  teks:
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\n" +
-    "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n\n" +
-    "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
-};
 
 const BUCKET = "materi";              // nama bucket Supabase Storage
 const MAKS_UKURAN = 25 * 1024 * 1024; // ukuran file unggahan maksimal

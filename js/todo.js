@@ -126,4 +126,4 @@ $("#formEditTodo").onsubmit = async (e) => {
 setInterval(renderTodo, 60000);
 
 
-muatTodo();
+sesiAwal.then(muatTodo);

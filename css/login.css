@@ -1,0 +1,61 @@
+/* ============================================================
+   login.css: halaman Masuk / Daftar (login.html)
+   ============================================================ */
+
+body.login {
+  --panel: #14213D;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: none;
+  height: auto; min-height: 100%;
+}
+:root[data-tema="gelap"] body.login { --panel: #0A1322; }
+
+/* ---------- Panel kiri ---------- */
+.sisi {
+  position: relative; overflow: hidden; background: var(--panel); color: #fff;
+  padding: clamp(28px, 5vw, 64px); display: flex; flex-direction: column; justify-content: center; gap: 28px;
+}
+.sisi .merek { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.sisi h2 { margin: 0; max-width: 16ch; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; font-weight: 700; color: #fff; }
+.sisi ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 44ch; position: relative; }
+.sisi li { display: grid; grid-template-columns: 10px 1fr; gap: 12px; color: rgba(255, 255, 255, .82); }
+.sisi li::before { content: ""; width: 10px; height: 10px; margin-top: .5em; border-radius: 50%; background: #34B393; }
+.cincin { position: absolute; right: -100px; bottom: -110px; width: 320px; pointer-events: none; }
+
+/* ---------- Kartu form ---------- */
+.sisi-form { display: grid; place-items: center; padding: 32px 20px; }
+.kartu { width: min(420px, 100%); }
+.kartu h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -.02em; }
+.kartu .sub { margin: 0 0 18px; color: var(--muted); }
+
+.tab-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.tab-auth[hidden] { display: none; }
+.tab-auth button { border: 0; background: none; padding: 8px; border-radius: 7px; font-weight: 600; color: var(--muted); }
+.tab-auth button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 33, 61, .18); }
+
+.kartu label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 13px; }
+.kartu input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--input); }
+.sandi { position: relative; }
+.sandi input { padding-right: 68px; }
+.lihat { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.lihat:hover { color: var(--ink); background: var(--paper); }
+[hidden] { display: none !important; }
+
+#pesan { min-height: 22px; margin: 14px 0 6px; font-size: 14px; line-height: 1.45; }
+#pesan.galat { color: var(--danger); }
+#pesan.info { color: var(--focus); }
+.btn.besar { width: 100%; padding: 11px; font-size: 16px; }
+.btn:disabled { opacity: .6; cursor: progress; }
+
+.tautan { margin: 16px 0 0; text-align: center; }
+.kaki { margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 14px; color: var(--muted); }
+.tautan-btn { border: 0; background: none; padding: 0; font-weight: 600; color: var(--focus); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tautan-btn:hover { filter: brightness(1.15); }
+
+/* ---------- Layar kecil ---------- */
+@media (max-width: 900px) {
+  body.login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .sisi { padding: 18px 20px 22px; gap: 8px; }
+  .sisi h2 { font-size: 20px; max-width: none; }
+  .sisi ul, .cincin { display: none; }
+  .sisi-form { place-items: start center; padding: 24px 20px 40px; }
+}

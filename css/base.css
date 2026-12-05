@@ -92,6 +92,15 @@ h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
 
 a.btn { display: inline-block; text-decoration: none; color: inherit; }
 
+/* Halaman disembunyikan sampai status login dipastikan (mencegah tampilan sekilas sebelum dialihkan). */
+body[data-auth="menunggu"] { visibility: hidden; }
+
+/* ---------- Akun (email + tombol Keluar) ---------- */
+#akun { display: flex; align-items: center; gap: 8px; }
+#akun[hidden] { display: none; }
+#emailAkun { display: none; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+@media (min-width: 1500px) { #emailAkun { display: inline; } }
+
 /* ---------- Saklar tema ---------- */
 .tema { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .switch { position: relative; width: 42px; height: 24px; flex: none; padding: 0; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); transition: background .2s, border-color .2s; }

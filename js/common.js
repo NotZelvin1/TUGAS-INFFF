@@ -1,7 +1,7 @@
 /* ============================================================
    common.js: kode bersama untuk SEMUA halaman
    Memasang header (tab halaman + Pomodoro + saklar tema), navigasi bawah (HP),
-   dialog "Cara pakai", dan notifikasi. Dimuat setelah config.js.
+   dialog "Cara pakai", notifikasi, dan PERLINDUNGAN LOGIN. Dimuat setelah config.js dan cara-pakai.js.
    ============================================================ */
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -78,30 +78,51 @@ const KERANGKA_HEADER = `<header>
     <span class="tema-label">Mode gelap</span>
     <button class="switch" id="tema" role="switch" aria-checked="false" aria-label="Mode gelap" title="Mode gelap"><span class="knob"></span></button>
   </div>
-  <button class="btn small" id="btnCara">Cara pakai</button>
+  <button class="btn small" id="btnCara" data-buka-cara>Cara pakai</button>
+  <div id="akun">
+    <span id="emailAkun"></span>
+    <button class="btn small" id="btnKeluar">Keluar</button>
+  </div>
 </header>`;
-const KERANGKA_CARA = `<dialog id="dlgCara">
-  <h1>Selamat datang di Ruang Belajar</h1>
-  <p class="sub">Satu tempat untuk membaca materi, menjaga fokus, bertanya ke AI, dan mengatur jadwal.</p>
-  <ol class="langkah">
-    <li><div><b>Tambah materi</b><span>Klik atau seret file PDF, TXT, atau MD ke kotak “Tambah materi”. File tersimpan di Supabase dan bisa dibuka dari perangkat mana pun.</span></div></li>
-    <li><div><b>Baca sambil fokus</b><span>Pilih materi untuk membukanya, lalu tekan <em>Mulai</em> pada timer di atas: fokus 25 menit, lalu istirahat. Timer tetap berjalan saat kamu pindah materi atau tab.</span></div></li>
-    <li><div><b>Tanya AI</b><span>Di panel kanan, tanyakan apa saja tentang materi yang sedang dibuka, atau pakai tombol <em>Ringkas materi</em> dan <em>Buat soal latihan</em>. PDF hasil scan belum bisa dibaca AI.</span></div></li>
-    <li><div><b>Atur jadwal dan tugas</b><span>Tab <em>Kalender</em> untuk mencatat jadwal dan ujian. Tab <em>To-do</em> untuk daftar tugas dengan tenggat: makin dekat tenggatnya, makin merah warnanya.</span></div></li>
-    <li><div><b>Ganti tampilan</b><span>Gunakan saklar <em>Mode gelap</em> di bagian atas. Pilihanmu berlaku di semua tab dan diingat saat situs dibuka lagi.</span></div></li>
-  </ol>
-  <p class="catatan">Panduan ini bisa dibuka lagi kapan saja lewat tombol “Cara pakai” di pojok atas.</p>
-  <div class="aksi"><button class="btn primary" id="tutupCara">Mulai belajar</button></div>
-</dialog>`;
 
 function pasangKerangka() {
   document.body.insertAdjacentHTML("afterbegin", KERANGKA_HEADER.replace("%TAUTAN%", TAUTAN));
   document.body.insertAdjacentHTML("beforeend",
-    '<nav class="bawah" aria-label="Halaman">' + TAUTAN + "</nav>" + KERANGKA_CARA + '<div id="toast" role="status"></div>');
+    '<nav class="bawah" aria-label="Halaman">' + TAUTAN + "</nav>" + '<div id="toast" role="status"></div>');
+  pasangCara();
   const halaman = document.body.dataset.page;
   document.querySelectorAll(".pages a, nav.bawah a").forEach((a) => { if (a.dataset.page === halaman) a.setAttribute("aria-current", "page"); });
 }
 pasangKerangka();
+
+/* ============================================================
+   LOGIN
+   Semua halaman aplikasi hanya bisa dipakai setelah masuk. Halaman menunggu
+   `sesiAwal` sebelum memuat data; jika belum masuk, pengguna dialihkan ke login.html
+   dan dikembalikan ke halaman semula setelah berhasil masuk.
+   ============================================================ */
+let pengguna = null;   // pengguna yang sedang masuk (id, email, ...)
+
+function halamanSekarang() { return (location.pathname.split("/").pop() || "index.html") + location.search; }
+function keLogin() { location.replace("login.html?lanjut=" + encodeURIComponent(halamanSekarang())); }
+
+const sesiAwal = (async () => {
+  if (BELUM_DIATUR) {                       // belum ada Supabase: tampilkan halaman apa adanya
+    document.body.removeAttribute("data-auth");
+    $("#akun").hidden = true;
+    return null;
+  }
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { keLogin(); return new Promise(() => {}); }   // tidak pernah selesai: halaman berhenti di sini
+  pengguna = data.session.user;
+  $("#emailAkun").textContent = pengguna.email;
+  $("#btnKeluar").title = "Masuk sebagai " + pengguna.email;
+  document.body.removeAttribute("data-auth");
+  return pengguna;
+})();
+
+// Keluar dari akun ini di tab/halaman lain, atau sesi kedaluwarsa -> kembali ke halaman login.
+sb.auth.onAuthStateChange((evento) => { if (evento === "SIGNED_OUT") location.replace("login.html"); });
 
 /* ---------- Lencana merah pada tab To-do (tugas mendesak / terlambat) ---------- */
 function setLencanaTodo(n) {
@@ -282,21 +303,18 @@ swTema.onclick = () => terapkanTema(document.documentElement.dataset.tema === "g
 // Jika situs terbuka di beberapa tab browser, tema ikut berubah di semuanya.
 window.addEventListener("storage", (e) => { if (e.key === "tema" && (e.newValue === "gelap" || e.newValue === "terang")) terapkanTema(e.newValue, false); });
 
-/* ============================================================
-   DIALOG "CARA PAKAI" (muncul otomatis saat pertama kali membuka situs)
-   ============================================================ */
-const dlgCara = $("#dlgCara");
-function bukaCara() { if (!dlgCara.open) dlgCara.showModal(); }
-function tutupCara() { dlgCara.close(); }
-dlgCara.addEventListener("close", () => { try { localStorage.setItem("cara_dilihat", "1"); } catch {} });
-$("#tutupCara").onclick = tutupCara;
-$("#btnCara").onclick = bukaCara;
-dlgCara.addEventListener("click", (e) => { if (e.target === dlgCara) tutupCara(); });
-try { if (!localStorage.getItem("cara_dilihat")) bukaCara(); } catch { bukaCara(); }
-
+$("#btnKeluar").onclick = async () => {
+  // Timer yang sedang berjalan tidak dibawa ke akun berikutnya (durasi pilihanmu tetap diingat).
+  P.running = false; P.endsAt = null; P.mode = "fokus"; P.remaining = P.dur.fokus * 60; P.materiId = null; simpanP();
+  simpanMateriTerakhir(null);
+  await sb.auth.signOut();
+  location.replace("login.html");
+};
 
 /* ---------- Mulai ---------- */
 renderP();
-muatJumlahSesi();
-if (document.body.dataset.page !== "todo") muatLencanaTodo();   // halaman To-do menghitungnya sendiri
+sesiAwal.then(() => {
+  muatJumlahSesi();
+  if (document.body.dataset.page !== "todo") muatLencanaTodo();   // halaman To-do menghitungnya sendiri
+});
 if (BELUM_DIATUR) toast("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di js/config.js dulu.");
